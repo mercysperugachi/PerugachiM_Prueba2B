@@ -1,0 +1,63 @@
+version: '3'
+
+services:
+  mysql_principal:
+    container_name: ContenedorMaestro
+    image: mysql:8.0
+    ports:
+      - 5000:3306
+    command: --server-id=1 --log-bin=mysql-bin --binlog-do-db=replica --auto-increment-increment=2 --auto-increment-offset=1 --gtid-mode=ON --enforce-gtid-consistency=ON
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: replica
+    volumes:
+      - master_data:/var/lib/mysql
+
+  mysql_esclavo:
+    container_name: ContenedorEsclavo
+    image: mysql:8.0
+    ports:
+      - 5001:3306
+    command: --server-id=2 --log-bin=mysql-bin --binlog-do-db=replica --auto-increment-increment=2 --auto-increment-offset=2 --gtid-mode=ON --enforce-gtid-consistency=ON
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: replica
+    volumes:
+      - slave_data:/var/lib/mysql
+
+  phpmyadmin:
+    container_name: ContenedorPhpmyadmin
+    image: phpmyadmin:latest
+    ports:
+      - 5002:80
+    environment:
+      PMA_HOSTS: "mysql_principal, mysql_esclavo"
+      PMA_ARBITRARY: 1
+
+  app1:
+    build:
+      context: ./App/app1
+      dockerfile: dockerfile
+    container_name: app1
+    ports:
+      - "5003:5003"
+
+  app2:
+    build:
+      context: ./App/app2
+      dockerfile: dockerfile
+    container_name: app2
+    ports:
+      - "5004:5004"
+
+  nginx1:
+    build:
+      context: ./nginx
+      dockerfile: dockerfile
+    container_name: nginx1
+    ports:
+      - 80:80
+
+volumes:
+  master_data:
+  slave_data:
