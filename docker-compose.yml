@@ -6,24 +6,26 @@ services:
     image: mysql:8.0
     ports:
       - 5000:3306
-    command: --server-id=1 --log-bin=mysql-bin --binlog-do-db=replica --auto-increment-increment=2 --auto-increment-offset=1 --gtid-mode=ON --enforce-gtid-consistency=ON
+    command: --server-id=1 --log-bin=mysql-bin --binlog-do-db=informacion --auto-increment-increment=2 --auto-increment-offset=1 --gtid-mode=ON --enforce-gtid-consistency=ON
     environment:
       MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: replica
+      MYSQL_DATABASE: informacion
     volumes:
       - master_data:/var/lib/mysql
+      - ./informacion.sql:/docker-entrypoint-inittdb.d/informacion.sql
 
   mysql_esclavo:
     container_name: ContenedorEsclavo
     image: mysql:8.0
     ports:
       - 5001:3306
-    command: --server-id=2 --log-bin=mysql-bin --binlog-do-db=replica --auto-increment-increment=2 --auto-increment-offset=2 --gtid-mode=ON --enforce-gtid-consistency=ON
+    command: --server-id=2 --log-bin=mysql-bin --binlog-do-db=informacion --auto-increment-increment=2 --auto-increment-offset=2 --gtid-mode=ON --enforce-gtid-consistency=ON
     environment:
       MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: replica
+      MYSQL_DATABASE: informacion
     volumes:
       - slave_data:/var/lib/mysql
+      - ./informacion.sql:/docker-entrypoint-inittdb.d/informacion.sql
 
   phpmyadmin:
     container_name: ContenedorPhpmyadmin
